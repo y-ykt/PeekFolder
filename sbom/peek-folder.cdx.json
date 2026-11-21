@@ -1,0 +1,566 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:78699646-850f-43d2-9c3d-3f72e67df73b",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-11-21T01:33:19Z",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "make-sbom.mjs",
+          "description": "Reads CDN URLs and SRI hashes from the page"
+        }
+      ]
+    },
+    "component": {
+      "bom-ref": "peekfolder",
+      "type": "application",
+      "name": "PeekFolder",
+      "description": "GitHub-style viewer for a local folder, as a single HTML file",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/y-ykt/PeekFolder"
+        }
+      ]
+    }
+  },
+  "components": [
+    {
+      "bom-ref": "pkg:npm/highlight.js@11.9.0#styles/github.min.css",
+      "type": "library",
+      "name": "highlight.js",
+      "version": "11.9.0",
+      "description": "Syntax highlighting — styles/github.min.css",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
+      "purl": "pkg:npm/highlight.js@11.9.0#styles/github.min.css",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "d1a3d0cb2799ad68fdb02038e949665a028e3f49948a92d0e8e657bbc97821c0260f6bb7d443c4cbd55c20cbe5ed2a0068a7bc6cb5d9858a0c684fe29fe81c80"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css"
+        }
+      ],
+      "properties": [
+        {
+          "name": "peekfolder:loading",
+          "value": "on page load"
+        },
+        {
+          "name": "peekfolder:sri",
+          "value": "sha512-0aPQyyeZrWj9sCA46UlmWgKOP0mUipLQ6OZXu8l4IcAmD2u31EPEy9VcIMvl7SoAaKe8bLXZhYoMaE/in+gcgA=="
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:npm/highlight.js@11.9.0#styles/github-dark.min.css",
+      "type": "library",
+      "name": "highlight.js",
+      "version": "11.9.0",
+      "description": "Syntax highlighting — styles/github-dark.min.css",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
+      "purl": "pkg:npm/highlight.js@11.9.0#styles/github-dark.min.css",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "acefa89514e471fdf4e03401c525b1967f095c2cd31e52a721d9cc53062f41af7f25de1c41a36422d2148fa6789ef5b576a2b448a5cb6e7f61e0ac194cdb40cb"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"
+        }
+      ],
+      "properties": [
+        {
+          "name": "peekfolder:loading",
+          "value": "on page load"
+        },
+        {
+          "name": "peekfolder:sri",
+          "value": "sha512-rO+olRTkcf304DQBxSWxln8JXCzTHlKnIdnMUwYvQa9/Jd4cQaNkItIUj6Z4nvW1dqK0SKXLbn9h4KwZTNtAyw=="
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:npm/highlight.js@11.9.0#highlight.min.js",
+      "type": "library",
+      "name": "highlight.js",
+      "version": "11.9.0",
+      "description": "Syntax highlighting — highlight.min.js",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
+      "purl": "pkg:npm/highlight.js@11.9.0#highlight.min.js",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "0fd814cb1aa36bb841b645a93d61adf707db7da30656df609f20af61afa3a23c303c72c2cd49b98bcae993bbc3ef035e7bd6c0df9798223a1b60f690b8a4b531"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"
+        }
+      ],
+      "properties": [
+        {
+          "name": "peekfolder:loading",
+          "value": "on page load"
+        },
+        {
+          "name": "peekfolder:sri",
+          "value": "sha512-D9gUyxqja7hBtkWpPWGt9wfbfaMGVt9gnyCvYa+jojwwPHLCzUm5i8rpk7vD7wNee9bA35eYIjobYPaQuKS1MQ=="
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:npm/highlight.js@11.9.0#languages/dockerfile.min.js",
+      "type": "library",
+      "name": "highlight.js",
+      "version": "11.9.0",
+      "description": "Syntax highlighting — languages/dockerfile.min.js",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
+      "purl": "pkg:npm/highlight.js@11.9.0#languages/dockerfile.min.js",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "cb4b862b8425fde26b227dae3aed877dcff7c27429007944179f292fb6a48166959ee389f03e406a5fd53d12b230600356e01abe0d7255d2d4a67f4f9671a660"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/dockerfile.min.js"
+        }
+      ],
+      "properties": [
+        {
+          "name": "peekfolder:loading",
+          "value": "on page load"
+        },
+        {
+          "name": "peekfolder:sri",
+          "value": "sha512-y0uGK4Ql/eJrIn2uOu2Hfc/3wnQpAHlEF58pL7akgWaVnuOJ8D5Aal/VPRKyMGADVuAavg1yVdLUpn9PlnGmYA=="
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:npm/highlight.js@11.9.0#languages/powershell.min.js",
+      "type": "library",
+      "name": "highlight.js",
+      "version": "11.9.0",
+      "description": "Syntax highlighting — languages/powershell.min.js",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
+      "purl": "pkg:npm/highlight.js@11.9.0#languages/powershell.min.js",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "8d61f8f26c238a13919061e4bc3f25d04fccb4382f6340baf5e6988ad5e4236f199de2d4b28d88dcf82b37c94d9c5ddeb22c07205cb440e0d9cbbca99a8f4596"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/powershell.min.js"
+        }
+      ],
+      "properties": [
+        {
+          "name": "peekfolder:loading",
+          "value": "on page load"
+        },
+        {
+          "name": "peekfolder:sri",
+          "value": "sha512-jWH48mwjihORkGHkvD8l0E/MtDgvY0C69eaYitXkI28ZneLUso2I3PgrN8lNnF3esiwHIFy0QODZy7ypmo9Flg=="
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:npm/github-markdown-css@5.8.1#github-markdown.min.css",
+      "type": "library",
+      "name": "github-markdown-css",
+      "version": "5.8.1",
+      "description": "GitHub-style Markdown look — github-markdown.min.css",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/github-markdown-css@5.8.1#github-markdown.min.css",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "06b38f039db42a60ccaa279e33b5c57ba6b7bb749bdc5d4905a427ac80265a0dc462b72227e42a7ba65c28275f3efdbaac67204eb26767f21d40472df21dd987"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://cdnjs.cloudflare.com/ajax/libs/github-markdown-css/5.8.1/github-markdown.min.css"
+        }
+      ],
+      "properties": [
+        {
+          "name": "peekfolder:loading",
+          "value": "on page load"
+        },
+        {
+          "name": "peekfolder:sri",
+          "value": "sha512-BrOPA520KmDMqieeM7XFe6a3u3Sb3F1JBaQnrIAmWg3EYrciJ+Qqe6ZcKCdfPv26rGcgTrJnZ/IdQEct8h3Zhw=="
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:npm/marked@12.0.2#marked.min.js",
+      "type": "library",
+      "name": "marked",
+      "version": "12.0.2",
+      "description": "Markdown (GFM) parsing — marked.min.js",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/marked@12.0.2#marked.min.js",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "c5e521f8ac4dc93b9f64e8defbea101ecb65310f3fae9cb33ee33e82330560adf3e482c9184ee5d8dbd82fe5df96229444ca4120a2a9d57a0f37faacc2548c14"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"
+        }
+      ],
+      "properties": [
+        {
+          "name": "peekfolder:loading",
+          "value": "on page load"
+        },
+        {
+          "name": "peekfolder:sri",
+          "value": "sha512-xeUh+KxNyTufZOje++oQHstlMQ8/rpyzPuM+gjMFYK3z5ILJGE7l2NvYL+XfliKURMpBIKKp1XoPN/qswlSMFA=="
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:npm/dompurify@3.4.17#purify.min.js",
+      "type": "library",
+      "name": "dompurify",
+      "version": "3.4.17",
+      "description": "Sanitizing HTML in Markdown — purify.min.js",
+      "licenses": [
+        {
+          "expression": "(MPL-2.0 OR Apache-2.0)"
+        }
+      ],
+      "purl": "pkg:npm/dompurify@3.4.17#purify.min.js",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "db04f45babe88f3ddc26e2e86bf0f1acf5504629e47d18c558c5880cae0d8214ea39b121a5e9b59c491e2b477d644fbf872bdf30db896657f13382ec4607a848"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.4.17/purify.min.js"
+        }
+      ],
+      "properties": [
+        {
+          "name": "peekfolder:loading",
+          "value": "on page load"
+        },
+        {
+          "name": "peekfolder:sri",
+          "value": "sha512-2wT0W6vojz3cJuLoa/DxrPVQRinkfRjFWMWIDK4NghTqObEhpem1nEkeK0d9ZE+/hyvfMNuJZlfxM4LsRgeoSA=="
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:npm/mermaid@11.17.2#dist/mermaid.min.js",
+      "type": "library",
+      "name": "mermaid",
+      "version": "11.17.2",
+      "description": "Mermaid diagrams — dist/mermaid.min.js",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/mermaid@11.17.2#dist/mermaid.min.js",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "bd51aa106f9fbd96409b0035d4b1b568b36e5d09eb6aa64f5642f5ef3bf5ff4a83b409a83e5ef485723aa19648e082f9ecb8237ab4ed7820a94ecd6928858b9b"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.min.js"
+        }
+      ],
+      "properties": [
+        {
+          "name": "peekfolder:loading",
+          "value": "on demand"
+        },
+        {
+          "name": "peekfolder:sri",
+          "value": "sha512-vVGqEG+fvZZAmwA11LG1aLNuXQnraqZPVkL17zv1/0qDtAmoPl70hXI6oZZI4IL57LgjerTteCCpTs1pKIWLmw=="
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:npm/jszip@3.10.1#jszip.min.js",
+      "type": "library",
+      "name": "jszip",
+      "version": "3.10.1",
+      "description": "Reading DOCX / PPTX containers — jszip.min.js",
+      "licenses": [
+        {
+          "expression": "(MIT OR GPL-3.0-or-later)"
+        }
+      ],
+      "purl": "pkg:npm/jszip@3.10.1#jszip.min.js",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "5cc55ddbc175a07fceef57f3c019d5ec7b9c2f1570b717f6e9757c3f8c0f936e840f1b8667dd4df1bb0eb6d9a7a267020f7092e593112f9d07d0680e1ef7a0b6"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"
+        }
+      ],
+      "properties": [
+        {
+          "name": "peekfolder:loading",
+          "value": "on demand"
+        },
+        {
+          "name": "peekfolder:sri",
+          "value": "sha512-XMVd28F1oH/O71fzwBnV7HucLxVwtxf26XV8P4wPk26EDxuGZ91N8bsOttmnomcCD3CS5ZMRL50H0GgOHvegtg=="
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:npm/docx-preview@0.4.1#dist/docx-preview.min.js",
+      "type": "library",
+      "name": "docx-preview",
+      "version": "0.4.1",
+      "description": "Word (.docx) preview — dist/docx-preview.min.js",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:npm/docx-preview@0.4.1#dist/docx-preview.min.js",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "093a04ae40f399295ee0109c526d2aaaa5ab8d726e51dda0d0e9fc48b7b3f29f417faad91c4ee8c4c7600116f474e60a799907f706e523e2793c5e9fc51b6d61"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://cdn.jsdelivr.net/npm/docx-preview@0.4.1/dist/docx-preview.min.js"
+        }
+      ],
+      "properties": [
+        {
+          "name": "peekfolder:loading",
+          "value": "on demand"
+        },
+        {
+          "name": "peekfolder:sri",
+          "value": "sha512-CToErkDzmSle4BCcUm0qqqWrjXJuUd2g0On8SLez8p9Bf6rZHE7oxMdgARb0dOYKeZkH9wblI+J5PF6fxRttYQ=="
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:npm/pptx-preview@1.0.7#dist/pptx-preview.umd.js",
+      "type": "library",
+      "name": "pptx-preview",
+      "version": "1.0.7",
+      "description": "PowerPoint (.pptx) preview — dist/pptx-preview.umd.js",
+      "licenses": [
+        {
+          "license": {
+            "id": "ISC"
+          }
+        }
+      ],
+      "purl": "pkg:npm/pptx-preview@1.0.7#dist/pptx-preview.umd.js",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "06ce4e235a6cc0073500ad508a0befc75d723a28f2a645e2ffa2f5cb3824e2d19e874b6778354f010c8476245d3dc64e32dbc24088f25c42ee472886fb899d6d"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://cdn.jsdelivr.net/npm/pptx-preview@1.0.7/dist/pptx-preview.umd.js"
+        }
+      ],
+      "properties": [
+        {
+          "name": "peekfolder:loading",
+          "value": "on demand"
+        },
+        {
+          "name": "peekfolder:sri",
+          "value": "sha512-Bs5OI1pswAc1AK1Qigvvx11yOijypkXi/6L1yzgk4tGeh0tneDVPAQyEdiRdPcZOMtvCQIjyXELuRyiG+4mdbQ=="
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:npm/xlsx@0.20.3#dist/xlsx.full.min.js",
+      "type": "library",
+      "name": "xlsx",
+      "version": "0.20.3",
+      "description": "Excel (.xlsx) reading (SheetJS) — dist/xlsx.full.min.js",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:npm/xlsx@0.20.3#dist/xlsx.full.min.js",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "017ade0e6fe6690b7df7e04a7ae57955463cc74c410193d7e8e61e9c74654701bf0b7e4f29c67b1905c84d347c65fddc2c77937f05432c430104f7fb95a2ad00"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"
+        }
+      ],
+      "properties": [
+        {
+          "name": "peekfolder:loading",
+          "value": "on demand"
+        },
+        {
+          "name": "peekfolder:sri",
+          "value": "sha512-AXreDm/maQt99+BKeuV5VUY8x0xBAZPX6OYenHRlRwG/C35PKcZ7GQXITTR8Zf3cLHeTfwVDLEMBBPf7laKtAA=="
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:npm/%40primer/octicons@19.42.0",
+      "type": "library",
+      "group": "@primer",
+      "name": "octicons",
+      "version": "19.42.0",
+      "description": "SVG path data of 13 icons embedded in the page (chevron-right, file, file-directory-fill, file-directory-open-fill, search, sidebar-collapse, sync, upload, copy, check, download, link-external, sort-desc)",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40primer/octicons@19.42.0",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/primer/octicons"
+        }
+      ],
+      "properties": [
+        {
+          "name": "peekfolder:loading",
+          "value": "embedded"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "peekfolder",
+      "dependsOn": [
+        "pkg:npm/highlight.js@11.9.0#styles/github.min.css",
+        "pkg:npm/highlight.js@11.9.0#styles/github-dark.min.css",
+        "pkg:npm/highlight.js@11.9.0#highlight.min.js",
+        "pkg:npm/highlight.js@11.9.0#languages/dockerfile.min.js",
+        "pkg:npm/highlight.js@11.9.0#languages/powershell.min.js",
+        "pkg:npm/github-markdown-css@5.8.1#github-markdown.min.css",
+        "pkg:npm/marked@12.0.2#marked.min.js",
+        "pkg:npm/dompurify@3.4.17#purify.min.js",
+        "pkg:npm/mermaid@11.17.2#dist/mermaid.min.js",
+        "pkg:npm/jszip@3.10.1#jszip.min.js",
+        "pkg:npm/docx-preview@0.4.1#dist/docx-preview.min.js",
+        "pkg:npm/pptx-preview@1.0.7#dist/pptx-preview.umd.js",
+        "pkg:npm/xlsx@0.20.3#dist/xlsx.full.min.js",
+        "pkg:npm/%40primer/octicons@19.42.0"
+      ]
+    }
+  ]
+}
