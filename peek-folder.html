@@ -1685,9 +1685,29 @@
             var target = await PathResolver.resolve(PathResolver.join(base, src));
             if (!target || target.kind !== 'file' || stale()) return;
             var file = await FsReader.getFile(target);
-            if (!stale()) img.src = Blobs.create(file, target.name);
+            if (stale()) return;
+            img.src = Blobs.create(file, target.name);
+            // wait until the image has its real height: the caller scrolls again after this, and an image that
+            // grows later makes the browser's scroll anchoring push scrollTop down by its height
+            await imageSettled(img);
           } catch (e) { /* leave broken */ }
         }));
+      }
+
+      var IMAGE_WAIT_MS = 5000;   // per image; a broken or very slow image must not hold the restore forever
+      function imageSettled(img) {
+        if (img.complete) return Promise.resolve();
+        return new Promise(function (resolve) {
+          var done = function () {
+            clearTimeout(timer);
+            img.removeEventListener('load', done);
+            img.removeEventListener('error', done);
+            resolve();
+          };
+          var timer = setTimeout(done, IMAGE_WAIT_MS);
+          img.addEventListener('load', done);
+          img.addEventListener('error', done);
+        });
       }
 
       async function renderMermaid(root) {
