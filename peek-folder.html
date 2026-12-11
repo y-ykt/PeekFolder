@@ -28,8 +28,8 @@
         integrity="sha512-BrOPA520KmDMqieeM7XFe6a3u3Sb3F1JBaQnrIAmWg3EYrciJ+Qqe6ZcKCdfPv26rGcgTrJnZ/IdQEct8h3Zhw==" crossorigin="anonymous" referrerpolicy="no-referrer">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"
           integrity="sha512-xeUh+KxNyTufZOje++oQHstlMQ8/rpyzPuM+gjMFYK3z5ILJGE7l2NvYL+XfliKURMpBIKKp1XoPN/qswlSMFA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.4.17/purify.min.js"
-          integrity="sha512-2wT0W6vojz3cJuLoa/DxrPVQRinkfRjFWMWIDK4NghTqObEhpem1nEkeK0d9ZE+/hyvfMNuJZlfxM4LsRgeoSA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.5.0/purify.min.js"
+          integrity="sha512-Z/YCHtdW4tN5E+7OHfnWROZQFSTZZTNyjTAkIpC0Vl/mR7C0brfaMExngNGoBaxyLzAuOsBYQAtwlHsirj8GIw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <style>
     /* ===== Design tokens (GitHub Primer-like) ===== */
     :root {
@@ -47,6 +47,16 @@
       --folder: #54aeff;
       --focus-ring: rgba(9, 105, 218, 0.3);
       --line-hl: #fff8c5;
+      --diff-add-bg: #e6ffec;
+      --diff-add-num: #ccffd8;
+      --diff-add-word: #abf2bc;
+      --diff-add-fg: #1a7f37;
+      --diff-del-bg: #ffebe9;
+      --diff-del-num: #ffd7d5;
+      --diff-del-word: #ffcecb;
+      --diff-del-fg: #d1242f;
+      --diff-gap-bg: #ddf4ff;
+      --diff-chg: #d4a72c;
       --sidebar-w: 320px;
       --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
     }
@@ -66,6 +76,16 @@
         --folder: #4493f8;
         --focus-ring: rgba(68, 147, 248, 0.4);
         --line-hl: rgba(187, 128, 9, 0.18);
+        --diff-add-bg: rgba(46, 160, 67, 0.15);
+        --diff-add-num: rgba(63, 185, 80, 0.3);
+        --diff-add-word: rgba(46, 160, 67, 0.4);
+        --diff-add-fg: #3fb950;
+        --diff-del-bg: rgba(248, 81, 73, 0.1);
+        --diff-del-num: rgba(248, 81, 73, 0.3);
+        --diff-del-word: rgba(248, 81, 73, 0.4);
+        --diff-del-fg: #f85149;
+        --diff-gap-bg: rgba(56, 139, 253, 0.1);
+        --diff-chg: #bb8009;
       }
     }
 
@@ -321,6 +341,71 @@
     table.code td.ln:hover { color: var(--fg); }
     table.code td.lc { padding: 0 16px 0 10px; white-space: pre; color: var(--fg); }
     table.code tr.hl td { background: var(--line-hl); }
+
+    /* --- Diff view (working file against HEAD) --- */
+    .diff-head {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px;
+      padding: 8px 16px; border-bottom: 1px solid var(--border-muted);
+      font-size: 12px; color: var(--fg-muted);
+    }
+    .diff-head code { font: 12px var(--mono); color: var(--fg); }
+    .diff-stat { margin-left: auto; font: 600 12px var(--mono); }
+    .diff-stat .add { color: var(--diff-add-fg); }
+    .diff-stat .rem { color: var(--diff-del-fg); }
+    table.diff { border-collapse: collapse; min-width: 100%; tab-size: 4; }
+    table.diff td { height: 20px; padding: 0; vertical-align: top; }
+    table.diff td.dn {
+      width: 1%; min-width: 44px; padding: 0 8px 0 12px;
+      text-align: right; color: var(--fg-subtle); user-select: none;
+    }
+    table.diff td.dn::before { content: attr(data-n); }
+    table.diff td.dm { width: 1%; padding: 0 4px; color: var(--fg-muted); user-select: none; }
+    table.diff td.dc { padding: 0 16px 0 4px; white-space: pre; color: var(--fg); }
+    .diff-view.wrap table.diff { width: 100%; }
+    .diff-view.wrap td.dc { white-space: pre-wrap; overflow-wrap: anywhere; }
+    table.diff tr.d-ins td { background: var(--diff-add-bg); }
+    table.diff tr.d-ins td.dn { background: var(--diff-add-num); }
+    table.diff tr.d-ins td.dm { color: var(--diff-add-fg); }
+    table.diff tr.d-del td { background: var(--diff-del-bg); }
+    table.diff tr.d-del td.dn { background: var(--diff-del-num); }
+    table.diff tr.d-del td.dm { color: var(--diff-del-fg); }
+    table.diff tr.d-ins .dx { background: var(--diff-add-word); border-radius: 2px; }
+    table.diff tr.d-del .dx { background: var(--diff-del-word); border-radius: 2px; }
+    table.diff tr.d-gap td { background: var(--diff-gap-bg); }
+    table.diff tr.d-gap button {
+      display: block; width: 100%; padding: 2px 16px; border: 0; border-radius: 0;
+      background: transparent; text-align: left; font: 12px var(--mono); color: var(--fg-muted); cursor: pointer;
+    }
+    table.diff tr.d-gap button:hover { color: var(--accent); }
+    .diff-note { padding: 6px 16px; font-size: 12px; color: var(--fg-muted); }
+    .diff-style { display: inline-flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+    .diff-style button {
+      border: 0; border-radius: 0; padding: 2px 10px; font-size: 12px;
+      background: var(--bg-subtle); color: var(--fg-muted); cursor: pointer;
+    }
+    .diff-style button + button { border-left: 1px solid var(--border); }
+    .diff-style button.active { background: var(--bg); color: var(--fg); font-weight: 600; }
+
+    /* --- Rich diff (Markdown): blocks on red / green, changed blocks marked on the left, words inline --- */
+    .rich-diff .rd-block { position: relative; }
+    .rich-diff .rd-block > :last-child { margin-bottom: 16px; }
+    .rich-diff .rd-block.rd-del, .rich-diff .rd-block.rd-ins, .rich-diff .rd-block.rd-chg {
+      margin: 0 -12px; padding: 4px 12px 0; border-left: 4px solid transparent; border-radius: 4px;
+    }
+    .rich-diff .rd-block.rd-del { background: var(--diff-del-bg); border-left-color: var(--diff-del-fg); }
+    .rich-diff .rd-block.rd-ins { background: var(--diff-add-bg); border-left-color: var(--diff-add-fg); }
+    .rich-diff .rd-block.rd-chg { border-left-color: var(--diff-chg); }
+    .rich-diff del.rd-w { background: var(--diff-del-word); text-decoration: line-through; border-radius: 2px; }
+    .rich-diff ins.rd-w { background: var(--diff-add-word); text-decoration: none; border-radius: 2px; }
+    .rich-diff li.rd-del, .rich-diff tr.rd-del > td { background: var(--diff-del-bg); }
+    .rich-diff li.rd-ins, .rich-diff tr.rd-ins > td { background: var(--diff-add-bg); }
+    .rich-diff li.rd-del, .rich-diff li.rd-ins { border-radius: 4px; padding: 0 4px; }
+    .rich-diff li.rd-chg::marker { color: var(--diff-chg); font-weight: 700; }
+    /* the diff table inside a code block is not a Markdown table */
+    .rich-diff .rd-code .diff-view { padding: 0; margin-bottom: 16px; border: 1px solid var(--border-muted); border-radius: 6px; }
+    .rich-diff table.diff { display: table; width: 100%; max-width: none; margin: 0; overflow: visible; }
+    .rich-diff table.diff tr { background: transparent; border: 0; }
+    .rich-diff table.diff td { border: 0; }
     .empty-state .sub { font-size: 12px; color: var(--fg-subtle); }
 
     /* --- Mode switch (Preview / Code) --- */
@@ -1217,7 +1302,21 @@
         Router.setLines(from, to);
       });
 
-      return { render: render, detectLanguage: detectLanguage, stats: stats, highlightLines: highlightLines };
+      // text → one HTML string per line (highlighted when the language is known and the file is not too big)
+      // lang: a language name to use instead of guessing from the file name (fenced code blocks)
+      function toHtmlLines(text, name, lang) {
+        text = text.replace(/\r\n?/g, '\n');
+        if (!text) return [];
+        var body = text.endsWith('\n') ? text.slice(0, -1) : text;
+        lang = lang && window.hljs && hljs.getLanguage(lang) ? lang : detectLanguage(name);
+        if (lang && text.length <= HL_MAX_BYTES && stats(text).lines <= HL_MAX_LINES) {
+          try { return splitHighlighted(hljs.highlight(body, { language: lang, ignoreIllegals: true }).value); } catch (e) { /* plain */ }
+        }
+        return escapeHtml(body).split('\n');
+      }
+
+      return { render: render, detectLanguage: detectLanguage, stats: stats, highlightLines: highlightLines,
+               toHtmlLines: toHtmlLines };
     })();
 
     // ===== File kinds & blob URL management =====
@@ -1282,6 +1381,503 @@
       }
       function isExternal(href) { return /^([a-z][a-z0-9+.-]*:|\/\/)/i.test(href); }
       return { parentDir: parentDir, join: join, resolve: resolve, isExternal: isExternal };
+    })();
+
+    // ===== GitReader: read-only access to the HEAD version of a file from the dropped folder's .git =====
+    // Only what the Diff view needs: find the nearest repository, follow HEAD to a commit, read objects.
+    // Nothing under .git is ever written.
+    var GitReader = (function () {
+      var cacheRoot = null, repoCache = new Map(), objCache = new Map();
+      var OBJ_CACHE_MAX = 2000;
+
+      function GitError(msg) { var e = new Error(msg); e.git = true; return e; }
+
+      // caches belong to one loaded folder (a reload or another drop creates new nodes)
+      function sync() {
+        if (cacheRoot !== state.root) { cacheRoot = state.root; repoCache.clear(); objCache.clear(); }
+      }
+
+      async function readBytes(path) {
+        var node = await PathResolver.resolve(path);
+        if (!node || node.kind !== 'file') return null;
+        var file = await FsReader.getFile(node);
+        return new Uint8Array(await file.arrayBuffer());
+      }
+      async function readText(path) {
+        var b = await readBytes(path);
+        return b ? new TextDecoder().decode(b) : null;
+      }
+      function joinPath(a, b) { return a ? a + '/' + b : b; }
+
+      // zlib stream (as stored by git) → bytes
+      async function inflate(bytes) {
+        var stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate'));
+        return new Uint8Array(await new Response(stream).arrayBuffer());
+      }
+
+      // Nearest folder at or above the file's folder that has a ".git" entry (a folder, or a file with
+      // "gitdir: <path>" as used by submodules and worktrees). Only folders inside the dropped root are visible.
+      async function findRepo(filePath) {
+        sync();
+        var dir = PathResolver.parentDir(filePath);
+        for (;;) {
+          if (repoCache.has(dir)) return repoCache.get(dir);
+          var repo = await repoAt(dir);
+          if (repo !== undefined) { repoCache.set(dir, repo); return repo; }
+          if (!dir) { repoCache.set(dir, null); return null; }
+          dir = PathResolver.parentDir(dir);
+        }
+      }
+      // undefined: no .git here (keep looking up); null: no usable repository; otherwise the repo
+      async function repoAt(dir) {
+        var dirNode = await PathResolver.resolve(dir);
+        if (!dirNode || dirNode.kind !== 'dir') return undefined;
+        var kids = await FsReader.list(dirNode);
+        var dotgit = kids.find(function (c) { return c.name === '.git'; });
+        if (!dotgit) return undefined;
+        var gitDir = dotgit.path;
+        if (dotgit.kind === 'file') {
+          var m = /^gitdir:\s*(.+?)\s*$/m.exec(await readText(dotgit.path) || '');
+          if (!m) return { error: '.git ファイルの形式が読めません', workdir: dir };
+          if (m[1].charAt(0) === '/' || /^[a-z]:/i.test(m[1])) {
+            return { error: 'リポジトリの本体がドロップしたフォルダの外にあるため読めません', workdir: dir };
+          }
+          var depth = dir ? dir.split('/').length : 0;
+          var ups = m[1].split('/').filter(function (s) { return s === '..'; }).length;
+          if (ups > depth) return { error: 'リポジトリの本体がドロップしたフォルダの外にあるため読めません', workdir: dir };
+          gitDir = PathResolver.join(dir, m[1]);
+        }
+        // linked worktrees keep refs/objects in a common directory
+        var commonDir = gitDir;
+        var common = await readText(joinPath(gitDir, 'commondir'));
+        if (common && common.trim()) commonDir = PathResolver.join(gitDir, common.trim());
+        if (!(await PathResolver.resolve(joinPath(commonDir, 'objects')))) {
+          return { error: 'リポジトリの本体（objects）が見つかりません', workdir: dir };
+        }
+        return { workdir: dir, gitDir: gitDir, commonDir: commonDir };
+      }
+
+      // HEAD → { ref: 'refs/heads/main' | null (detached), oid } ; oid null on an unborn branch
+      async function readHead(repo) {
+        var head = await readText(joinPath(repo.gitDir, 'HEAD'));
+        if (head == null) throw GitError('HEAD が読めません');
+        head = head.trim();
+        var m = /^ref:\s*(\S+)$/.exec(head);
+        if (!m) return { ref: null, oid: checkOid(head) };
+        return { ref: m[1], oid: await resolveRef(repo, m[1]) };
+      }
+      function checkOid(s) {
+        if (/^[0-9a-f]{64}$/.test(s)) throw GitError('SHA-256 形式のリポジトリには対応していません');
+        if (!/^[0-9a-f]{40}$/.test(s)) throw GitError('コミットの ID が読めません: ' + s.slice(0, 50));
+        return s;
+      }
+      async function resolveRef(repo, ref, depth) {
+        if ((depth || 0) > 5) throw GitError('参照の循環: ' + ref);
+        var loose = await readText(joinPath(repo.commonDir, ref));
+        if (loose != null) {
+          loose = loose.trim();
+          var m = /^ref:\s*(\S+)$/.exec(loose);
+          return m ? resolveRef(repo, m[1], (depth || 0) + 1) : checkOid(loose);
+        }
+        var packed = await readText(joinPath(repo.commonDir, 'packed-refs'));
+        if (packed) {
+          var lines = packed.split('\n');
+          for (var i = 0; i < lines.length; i++) {
+            var p = lines[i].split(' ');
+            if (p.length === 2 && p[1].trim() === ref) return checkOid(p[0]);
+          }
+        }
+        return null;   // branch without commits yet
+      }
+
+      // object id → { type: 'commit' | 'tree' | 'blob' | 'tag', data: Uint8Array }
+      async function readObject(repo, oid) {
+        sync();
+        var key = repo.commonDir + '\u0000' + oid;
+        if (objCache.has(key)) return objCache.get(key);
+        var obj = await readLoose(repo, oid) || await readPacked(repo, oid);
+        if (!obj) throw GitError('オブジェクトが見つかりません: ' + oid.slice(0, 7));
+        objCache.set(key, obj);
+        if (objCache.size > OBJ_CACHE_MAX) objCache.delete(objCache.keys().next().value);
+        return obj;
+      }
+      async function readLoose(repo, oid) {
+        var raw = await readBytes(joinPath(repo.commonDir, 'objects/' + oid.slice(0, 2) + '/' + oid.slice(2)));
+        if (!raw) return null;
+        var bytes = await inflate(raw);
+        var nul = bytes.indexOf(0);
+        var header = new TextDecoder().decode(bytes.subarray(0, nul)).split(' ');
+        return { type: header[0], data: bytes.subarray(nul + 1) };
+      }
+
+      // ----- pack files (objects/pack/pack-*.idx + .pack) -----
+      // The index (v2) is read whole; from the pack only the byte range of the wanted object is read
+      // (File.slice), so a pack of hundreds of MB is never loaded into memory.
+      var TYPES = { 1: 'commit', 2: 'tree', 3: 'blob', 4: 'tag' };
+      var OFS_DELTA = 6, REF_DELTA = 7, MAX_DELTA_DEPTH = 100;
+
+      async function packsOf(repo) {
+        if (repo.packs) return repo.packs;
+        var packs = [];
+        var dir = await PathResolver.resolve(joinPath(repo.commonDir, 'objects/pack'));
+        if (dir && dir.kind === 'dir') {
+          var kids = await FsReader.list(dir);
+          kids.forEach(function (k) {
+            var m = /^(pack-[0-9a-f]+)\.idx$/.exec(k.name);
+            if (!m) return;
+            var pack = kids.find(function (c) { return c.name === m[1] + '.pack'; });
+            if (pack) packs.push({ idxNode: k, packNode: pack, idx: null, file: null, cache: new Map() });
+          });
+        }
+        repo.packs = packs;
+        return packs;
+      }
+
+      async function loadIdx(p) {
+        if (p.idx) return p.idx;
+        var buf = new Uint8Array(await (await FsReader.getFile(p.idxNode)).arrayBuffer());
+        var dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+        if (dv.getUint32(0) !== 0xff744f63 || dv.getUint32(4) !== 2) throw GitError('対応していない形式のパック索引です（v2 のみ対応）');
+        var n = dv.getUint32(8 + 255 * 4);
+        var shaAt = 8 + 256 * 4, crcAt = shaAt + n * 20, offAt = crcAt + n * 4, bigAt = offAt + n * 4;
+        var offsets = new Array(n);
+        for (var i = 0; i < n; i++) {
+          var o = dv.getUint32(offAt + i * 4);
+          if (o & 0x80000000) {   // large pack: index into the 8-byte offset table
+            var j = bigAt + (o & 0x7fffffff) * 8;
+            o = dv.getUint32(j) * 4294967296 + dv.getUint32(j + 4);
+          }
+          offsets[i] = o;
+        }
+        var file = await FsReader.getFile(p.packNode);
+        // an object ends where the next one (by offset) starts; the last one ends before the 20-byte trailer
+        var sorted = offsets.slice().sort(function (a, b) { return a - b; });
+        var ends = new Map();
+        for (var k = 0; k < sorted.length; k++) ends.set(sorted[k], k + 1 < sorted.length ? sorted[k + 1] : file.size - 20);
+        p.file = file;
+        p.idx = { buf: buf, dv: dv, n: n, shaAt: shaAt, offsets: offsets, ends: ends };
+        return p.idx;
+      }
+
+      function hexToBytes(hex) {
+        var b = new Uint8Array(20);
+        for (var i = 0; i < 20; i++) b[i] = parseInt(hex.substr(i * 2, 2), 16);
+        return b;
+      }
+      function bytesToHex(b) {
+        var s = '';
+        for (var i = 0; i < b.length; i++) s += (b[i] < 16 ? '0' : '') + b[i].toString(16);
+        return s;
+      }
+
+      // binary search within the fan-out bucket of the first byte → offset in the pack, or -1
+      function findOffset(idx, want) {
+        var lo = want[0] ? idx.dv.getUint32(8 + (want[0] - 1) * 4) : 0;
+        var hi = idx.dv.getUint32(8 + want[0] * 4);
+        while (lo < hi) {
+          var mid = (lo + hi) >>> 1, at = idx.shaAt + mid * 20, c = 0;
+          for (var i = 0; i < 20 && !c; i++) c = idx.buf[at + i] - want[i];
+          if (!c) return idx.offsets[mid];
+          if (c < 0) lo = mid + 1; else hi = mid;
+        }
+        return -1;
+      }
+
+      async function readPacked(repo, oid) {
+        var want = hexToBytes(oid);
+        var packs = await packsOf(repo);
+        for (var i = 0; i < packs.length; i++) {
+          var idx = await loadIdx(packs[i]);
+          var off = findOffset(idx, want);
+          if (off >= 0) return readAt(repo, packs[i], off, 0);
+        }
+        return null;
+      }
+
+      // the object stored at `off` in pack p, with deltas applied
+      async function readAt(repo, p, off, depth) {
+        if (p.cache.has(off)) return p.cache.get(off);
+        if (depth > MAX_DELTA_DEPTH) throw GitError('差分の連鎖が長すぎます');
+        var end = p.idx.ends.get(off);
+        if (end === undefined) throw GitError('パックファイルの位置が不正です');
+        var raw = new Uint8Array(await p.file.slice(off, end).arrayBuffer());
+        // header: type in bits 4-6 of the first byte, then a variable-length size
+        var pos = 0, c = raw[pos++], type = (c >> 4) & 7;
+        while (c & 0x80) c = raw[pos++];
+        var obj;
+        if (TYPES[type]) {
+          obj = { type: TYPES[type], data: await inflate(raw.subarray(pos)) };
+        } else if (type === OFS_DELTA || type === REF_DELTA) {
+          var base;
+          if (type === OFS_DELTA) {
+            c = raw[pos++];
+            var rel = c & 127;
+            while (c & 0x80) { c = raw[pos++]; rel = ((rel + 1) * 128) + (c & 127); }
+            base = await readAt(repo, p, off - rel, depth + 1);
+          } else {
+            base = await readObject(repo, bytesToHex(raw.subarray(pos, pos + 20)));
+            pos += 20;
+          }
+          obj = { type: base.type, data: applyDelta(base.data, await inflate(raw.subarray(pos))) };
+        } else {
+          throw GitError('パックファイルの形式が読めません（種類 ' + type + '）');
+        }
+        p.cache.set(off, obj);
+        if (p.cache.size > 200) p.cache.delete(p.cache.keys().next().value);
+        return obj;
+      }
+
+      // git delta: source size, target size, then copy (from base) / insert (literal) instructions
+      function applyDelta(base, delta) {
+        var pos = 0;
+        function varint() {
+          var v = 0, shift = 0, c;
+          do { c = delta[pos++]; v += (c & 127) * Math.pow(2, shift); shift += 7; } while (c & 0x80);
+          return v;
+        }
+        if (varint() !== base.length) throw GitError('差分の元のサイズが合いません');
+        var out = new Uint8Array(varint()), o = 0;
+        while (pos < delta.length) {
+          var op = delta[pos++];
+          if (op & 0x80) {
+            var cOff = 0, cSize = 0;
+            if (op & 0x01) cOff = delta[pos++];
+            if (op & 0x02) cOff |= delta[pos++] << 8;
+            if (op & 0x04) cOff |= delta[pos++] << 16;
+            if (op & 0x08) cOff = (cOff | (delta[pos++] << 24)) >>> 0;
+            if (op & 0x10) cSize = delta[pos++];
+            if (op & 0x20) cSize |= delta[pos++] << 8;
+            if (op & 0x40) cSize |= delta[pos++] << 16;
+            if (!cSize) cSize = 0x10000;
+            out.set(base.subarray(cOff, cOff + cSize), o);
+            o += cSize;
+          } else if (op) {
+            out.set(delta.subarray(pos, pos + op), o);
+            o += op; pos += op;
+          } else {
+            throw GitError('差分の形式が読めません');
+          }
+        }
+        if (o !== out.length) throw GitError('差分の結果のサイズが合いません');
+        return out;
+      }
+
+      // ----- commits and trees -----
+      // commit text → { tree, summary (first line of the message), time (committer, epoch ms) }
+      function parseCommit(data) {
+        var text = new TextDecoder().decode(data);
+        var split = text.indexOf('\n\n');
+        var head = split >= 0 ? text.slice(0, split) : text;
+        var tree = /^tree ([0-9a-f]{40})$/m.exec(head);
+        if (!tree) throw GitError('コミットの形式が読めません');
+        var committer = /^committer .* (\d+) [+-]\d{4}$/m.exec(head);
+        return {
+          tree: tree[1],
+          summary: split >= 0 ? text.slice(split + 2).split('\n')[0] : '',
+          time: committer ? Number(committer[1]) * 1000 : null
+        };
+      }
+      // tree object → [{ mode, name, oid }] ; entries are "<mode> <name>\0<20-byte id>"
+      function parseTree(data) {
+        var out = [], pos = 0, dec = new TextDecoder();
+        while (pos < data.length) {
+          var sp = data.indexOf(0x20, pos), nul = data.indexOf(0, sp);
+          out.push({
+            mode: dec.decode(data.subarray(pos, sp)),
+            name: dec.decode(data.subarray(sp + 1, nul)),
+            oid: bytesToHex(data.subarray(nul + 1, nul + 21))
+          });
+          pos = nul + 21;
+        }
+        return out;
+      }
+
+      // The HEAD version of a file, for the Diff view. Never throws; the result says what was found:
+      //   { status: 'ok', data, oid, commit: { oid, summary, time }, repo }
+      //   { status: 'untracked' | 'unborn' (no commits yet) | 'submodule' | 'norepo' }
+      //   { status: 'error', message }
+      async function headVersion(filePath) {
+        try {
+          var repo = await findRepo(filePath);
+          if (!repo) return { status: 'norepo' };
+          if (repo.error) return { status: 'error', message: repo.error };
+          var rel = repo.workdir ? filePath.slice(repo.workdir.length + 1) : filePath;
+          var head = await readHead(repo);
+          if (!head.oid) return { status: 'unborn', repo: repo };
+          var cobj = await readObject(repo, head.oid);
+          if (cobj.type !== 'commit') throw GitError('HEAD がコミットを指していません');
+          var commit = parseCommit(cobj.data);
+          var info = { oid: head.oid, summary: commit.summary, time: commit.time, ref: head.ref };
+          var treeOid = commit.tree, segs = rel.split('/');
+          for (var i = 0; i < segs.length; i++) {
+            var tobj = await readObject(repo, treeOid);
+            if (tobj.type !== 'tree') throw GitError('ツリーの形式が読めません');
+            if (!tobj.entries) tobj.entries = parseTree(tobj.data);   // cached with the object
+            // compare in NFC: macOS may hand out decomposed names (が = か + ゛), git stores them composed
+            var want = segs[i].normalize('NFC');
+            var ent = tobj.entries.find(function (e) { return e.name.normalize('NFC') === want; });
+            var last = i === segs.length - 1;
+            if (!ent) return { status: 'untracked', commit: info, repo: repo };
+            if (ent.mode === '160000') return { status: 'submodule', commit: info, repo: repo };
+            if (!last) {
+              if (ent.mode !== '40000') return { status: 'untracked', commit: info, repo: repo };
+              treeOid = ent.oid;
+              continue;
+            }
+            if (ent.mode === '40000') return { status: 'untracked', commit: info, repo: repo };
+            var blob = await readObject(repo, ent.oid);
+            return { status: 'ok', data: blob.data, oid: ent.oid, commit: info, repo: repo };
+          }
+        } catch (e) {
+          return { status: 'error', message: String(e && e.message || e) };
+        }
+      }
+
+      return { findRepo: findRepo, readHead: readHead, resolveRef: resolveRef, readObject: readObject,
+               inflate: inflate, headVersion: headVersion };
+    })();
+
+    // ===== Diff: Myers difference of two sequences (lines, Markdown blocks, words) =====
+    var Diff = (function () {
+      var MAX_D = 2000;          // edit distance searched exactly; beyond it the changed middle is shown as replaced
+      var MAX_LINES = 50000;     // per side, for line diffs
+
+      // Shortest edit script between a and b (arrays of comparable keys) →
+      // { ops: [{ op: 'eq' | 'del' | 'ins', a: index in a, b: index in b }], approx }
+      // ops come in order; within a change, deletions come before insertions (Myers' backtrack prefers them).
+      function diff(a, b) {
+        // intern keys → small integers, so the inner loop compares numbers
+        var ids = new Map(), A = new Int32Array(a.length), B = new Int32Array(b.length);
+        var id = function (k) { var v = ids.get(k); if (v === undefined) { v = ids.size; ids.set(k, v); } return v; };
+        for (var i = 0; i < a.length; i++) A[i] = id(a[i]);
+        for (var j = 0; j < b.length; j++) B[j] = id(b[j]);
+        // common prefix / suffix are never part of the search
+        var pre = 0, n = A.length, m = B.length;
+        while (pre < n && pre < m && A[pre] === B[pre]) pre++;
+        var suf = 0;
+        while (suf < n - pre && suf < m - pre && A[n - 1 - suf] === B[m - 1 - suf]) suf++;
+        var mid = myers(A.subarray(pre, n - suf), B.subarray(pre, m - suf));
+        var approx = false;
+        if (!mid) {   // too different to search exactly: all of the middle deleted, then all inserted
+          approx = true;
+          mid = [];
+          for (var x = 0; x < n - suf - pre; x++) mid.push({ op: 'del', a: x, b: -1 });
+          for (var y = 0; y < m - suf - pre; y++) mid.push({ op: 'ins', a: -1, b: y });
+        }
+        var ops = [];
+        for (var p = 0; p < pre; p++) ops.push({ op: 'eq', a: p, b: p });
+        mid.forEach(function (o) {
+          ops.push({ op: o.op, a: o.a < 0 ? -1 : o.a + pre, b: o.b < 0 ? -1 : o.b + pre });
+        });
+        for (var s = suf; s > 0; s--) ops.push({ op: 'eq', a: n - s, b: m - s });
+        return { ops: ops, approx: approx };
+      }
+
+      // Myers' O(ND) greedy algorithm; the trace keeps V[-d..d] at the start of each round d (O(D²) memory).
+      // null when the distance exceeds MAX_D.
+      function myers(A, B) {
+        var n = A.length, m = B.length;
+        var L = Math.min(n + m, MAX_D) + 2, off = L;
+        var V = new Int32Array(2 * L + 1), trace = [];
+        V[off + 1] = 0;
+        var found = -1;
+        for (var d = 0; d <= Math.min(n + m, MAX_D) && found < 0; d++) {
+          trace.push(V.slice(off - d, off + d + 1));
+          for (var k = -d; k <= d; k += 2) {
+            var x = (k === -d || (k !== d && V[off + k - 1] < V[off + k + 1])) ? V[off + k + 1] : V[off + k - 1] + 1;
+            var y = x - k;
+            while (x < n && y < m && A[x] === B[y]) { x++; y++; }
+            V[off + k] = x;
+            if (x >= n && y >= m) { found = d; break; }
+          }
+        }
+        if (found < 0) return null;
+        var ops = [], cx = n, cy = m;
+        for (var dd = found; dd >= 0; dd--) {
+          var t = trace[dd], kk = cx - cy;
+          var get = function (kx) { return t[kx + dd]; };
+          var prevK, prevX, prevY;
+          if (dd === 0) { prevX = 0; prevY = 0; }
+          else {
+            prevK = (kk === -dd || (kk !== dd && get(kk - 1) < get(kk + 1))) ? kk + 1 : kk - 1;
+            prevX = get(prevK);
+            prevY = prevX - prevK;
+          }
+          while (cx > prevX && cy > prevY) { cx--; cy--; ops.push({ op: 'eq', a: cx, b: cy }); }
+          if (dd > 0) {
+            if (cx === prevX) { cy--; ops.push({ op: 'ins', a: -1, b: cy }); }
+            else { cx--; ops.push({ op: 'del', a: cx, b: -1 }); }
+          }
+        }
+        return ops.reverse();
+      }
+
+      // text → lines; CRLF / CR count as LF (a checkout with core.autocrlf must not show every line changed)
+      function splitLines(text) {
+        text = text.replace(/\r\n?/g, '\n');
+        var eol = text.length > 0 && text.charAt(text.length - 1) === '\n';
+        var lines = text.length ? (eol ? text.slice(0, -1) : text).split('\n') : [];
+        return { lines: lines, eol: eol || !text.length };
+      }
+
+      // line diff of two texts →
+      //   { lines: [{ type: 'eq' | 'del' | 'ins', oldNo, newNo, text }], added, removed, approx, tooLarge,
+      //     noEol: { old, new } (last line has no newline) }
+      function lines(oldText, newText) {
+        var o = splitLines(oldText), n = splitLines(newText);
+        if (o.lines.length > MAX_LINES || n.lines.length > MAX_LINES) return { tooLarge: true, lines: [], added: 0, removed: 0 };
+        // a missing final newline makes the last line differ, as in git
+        var key = function (s) { return function (line, i) { return i === s.lines.length - 1 && !s.eol ? line + '\u0000noeol' : line; }; };
+        var r = diff(o.lines.map(key(o)), n.lines.map(key(n)));
+        var out = [], added = 0, removed = 0;
+        r.ops.forEach(function (op) {
+          if (op.op === 'eq') out.push({ type: 'eq', oldNo: op.a + 1, newNo: op.b + 1, text: n.lines[op.b] });
+          else if (op.op === 'del') { removed++; out.push({ type: 'del', oldNo: op.a + 1, newNo: null, text: o.lines[op.a] }); }
+          else { added++; out.push({ type: 'ins', oldNo: null, newNo: op.b + 1, text: n.lines[op.b] }); }
+        });
+        return { lines: out, added: added, removed: removed, approx: r.approx, tooLarge: false,
+                 noEol: { old: !o.eol, new: !n.eol } };
+      }
+
+      // diff lines → display segments: changes with `context` unchanged lines around them ('hunk'),
+      // and the unchanged stretches in between ('gap', collapsed in the view; expandable)
+      function segments(diffLines, context) {
+        if (context === undefined) context = 3;
+        var keep = new Uint8Array(diffLines.length);
+        diffLines.forEach(function (l, i) {
+          if (l.type === 'eq') return;
+          for (var j = Math.max(0, i - context); j <= Math.min(diffLines.length - 1, i + context); j++) keep[j] = 1;
+        });
+        var segs = [], cur = null;
+        diffLines.forEach(function (l, i) {
+          var type = keep[i] ? 'hunk' : 'gap';
+          if (!cur || cur.type !== type) { cur = { type: type, lines: [] }; segs.push(cur); }
+          cur.lines.push(l);
+        });
+        return segs;
+      }
+
+      // Words for inline (within a line or paragraph) changes: runs of Latin letters / digits, runs of spaces,
+      // and every other character on its own. Japanese / Chinese have no spaces, so each character is a token.
+      var WORD_RE = /[A-Za-z0-9_\u00C0-\u024F]+|\s+|[\s\S]/g;
+      function tokenize(text) { return text.match(WORD_RE) || []; }
+
+      // inline diff → [{ op: 'eq' | 'del' | 'ins', text }] with neighbouring tokens of the same kind merged.
+      // tokens: optional pre-split arrays (Markdown passes links and code spans as single tokens)
+      function words(oldText, newText, oldTokens, newTokens) {
+        var a = oldTokens || tokenize(oldText), b = newTokens || tokenize(newText);
+        var r = diff(a, b), out = [];
+        r.ops.forEach(function (op) {
+          var text = op.op === 'ins' ? b[op.b] : a[op.a];
+          var last = out[out.length - 1];
+          if (last && last.op === op.op) last.text += text;
+          else out.push({ op: op.op, text: text });
+        });
+        return out;
+      }
+
+      return { diff: diff, lines: lines, segments: segments, words: words, tokenize: tokenize, MAX_D: MAX_D,
+               MAX_LINES_LABEL: '片方が ' + MAX_LINES.toLocaleString() + ' 行を超えています' };
     })();
 
     // ===== ModeSwitch: Preview / Code segmented control =====
@@ -1756,6 +2352,29 @@
         return !!el;
       }
 
+      // HTML from marked → sanitized nodes. Parsed in an inert document so relative <img src> is not fetched
+      // from file://; the path is kept in data-local-src until resolveImages() sets a blob URL.
+      function toFragment(html) {
+        var doc = new DOMParser().parseFromString(DOMPurify.sanitize(html), 'text/html');
+        doc.querySelectorAll('img[src]').forEach(function (img) {
+          var src = img.getAttribute('src');
+          if (src && !PathResolver.isExternal(src)) {
+            img.setAttribute('data-local-src', src);
+            img.removeAttribute('src');
+          }
+        });
+        var frag = document.createDocumentFragment();
+        while (doc.body.firstChild) frag.appendChild(document.adoptNode(doc.body.firstChild));
+        return frag;
+      }
+
+      // after the nodes are in the page: links, images (waits until they have their size), diagrams
+      async function finish(root, node, stale) {
+        fixLinks(root);
+        await resolveImages(root, node, stale);
+        if (!stale()) await renderMermaid(root);
+      }
+
       // anchor: fragment to scroll to after rendering (cross-file link "other.md#section")
       // pos: remembered scroll position to restore (ScrollMemory) when there is no anchor
       async function render(container, text, node, stale, anchor, pos) {
@@ -1771,19 +2390,9 @@
           container.prepend(note);
           return;
         }
-        var html = DOMPurify.sanitize(marked.parse(text));
-        // Parse in an inert document so relative <img src> is not fetched from file://
-        var doc = new DOMParser().parseFromString(html, 'text/html');
-        doc.querySelectorAll('img[src]').forEach(function (img) {
-          var src = img.getAttribute('src');
-          if (src && !PathResolver.isExternal(src)) {
-            img.setAttribute('data-local-src', src);
-            img.removeAttribute('src');
-          }
-        });
         var article = document.createElement('article');
         article.className = 'markdown-body';
-        while (doc.body.firstChild) article.appendChild(document.adoptNode(doc.body.firstChild));
+        article.appendChild(toFragment(marked.parse(text)));
         addHeadingIds(article);
         fixLinks(article);
         container.innerHTML = '';
@@ -1840,7 +2449,7 @@
         });
       });
 
-      return { render: render, findAnchor: findAnchor };
+      return { render: render, findAnchor: findAnchor, toFragment: toFragment, finish: finish };
     })();
 
     // ===== Viewer: dispatch by content type (code / markdown / image / svg / binary) =====
@@ -1879,12 +2488,425 @@
       return { leave: leave, enter: enter, get: get, apply: apply, clear: clear };
     })();
 
+    // ===== DiffView: the working file against its HEAD version (source diff, unified like GitHub) =====
+    var DiffView = (function () {
+      var INLINE_MIN_SIMILAR = 0.4;   // mark changed words only when the two lines are mostly alike
+
+      function pad(n) { return (n < 10 ? '0' : '') + n; }
+      function formatTime(ms) {
+        if (!ms) return '';
+        var d = new Date(ms);
+        return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+      }
+
+      // "compared with commit abc1234 「summary」 (date)" + "+12 −3" (+ extra controls, e.g. rich / source)
+      function header(commit, added, removed, extra) {
+        var h = document.createElement('div');
+        h.className = 'diff-head';
+        var what = document.createElement('span');
+        what.className = 'diff-what';
+        what.appendChild(document.createTextNode('最新のコミット '));
+        var code = document.createElement('code');
+        code.textContent = commit.oid.slice(0, 7);
+        code.title = commit.oid;
+        what.appendChild(code);
+        what.appendChild(document.createTextNode(
+          (commit.summary ? ' 「' + commit.summary + '」' : '') + (commit.time ? '（' + formatTime(commit.time) + '）' : '') + 'と比べています'));
+        h.appendChild(what);
+        if (added !== undefined) {
+          var st = document.createElement('span');
+          st.className = 'diff-stat';
+          st.innerHTML = '<span class="add">+' + added + '</span> <span class="rem">−' + removed + '</span>';
+          h.appendChild(st);
+        }
+        if (extra) h.appendChild(extra);
+        return h;
+      }
+
+      // wrap character ranges [from, to) of the line's text in <span class="dx"> without breaking its markup
+      function markRanges(html, ranges) {
+        if (!ranges.length) return html;
+        var t = document.createElement('template');
+        t.innerHTML = html;
+        var walker = document.createTreeWalker(t.content, NodeFilter.SHOW_TEXT), nodes = [], n;
+        while ((n = walker.nextNode())) nodes.push(n);
+        var pos = 0;
+        nodes.forEach(function (node) {
+          var text = node.nodeValue, start = pos, end = pos + text.length;
+          pos = end;
+          var cuts = [];
+          ranges.forEach(function (r) {
+            var a = Math.max(r[0], start), b = Math.min(r[1], end);
+            if (a < b) cuts.push([a - start, b - start]);
+          });
+          if (!cuts.length) return;
+          var frag = document.createDocumentFragment(), at = 0;
+          cuts.forEach(function (c) {
+            if (c[0] > at) frag.appendChild(document.createTextNode(text.slice(at, c[0])));
+            var span = document.createElement('span');
+            span.className = 'dx';
+            span.textContent = text.slice(c[0], c[1]);
+            frag.appendChild(span);
+            at = c[1];
+          });
+          if (at < text.length) frag.appendChild(document.createTextNode(text.slice(at)));
+          node.parentNode.replaceChild(frag, node);
+        });
+        return t.innerHTML;
+      }
+
+      // changed-word ranges for a deleted line and the inserted line that replaced it
+      function inlineRanges(oldLine, newLine) {
+        var ops = Diff.words(oldLine, newLine), same = 0, ro = [], rn = [], po = 0, pn = 0;
+        ops.forEach(function (o) {
+          var len = o.text.length;
+          if (o.op === 'eq') { same += len; po += len; pn += len; }
+          else if (o.op === 'del') { ro.push([po, po + len]); po += len; }
+          else { rn.push([pn, pn + len]); pn += len; }
+        });
+        if (same < INLINE_MIN_SIMILAR * Math.max(oldLine.length, newLine.length)) return null;
+        return { old: ro, new: rn };
+      }
+
+      function row(l, html) {
+        var tr = document.createElement('tr');
+        tr.className = 'd-' + l.type;
+        var sign = l.type === 'del' ? '−' : l.type === 'ins' ? '+' : ' ';
+        tr.innerHTML = '<td class="dn" data-n="' + (l.oldNo || '') + '"></td><td class="dn" data-n="' + (l.newNo || '') +
+          '"></td><td class="dm">' + sign + '</td><td class="dc">' + html + '</td>';
+        return tr;
+      }
+
+      function gapRow(lines, makeRow) {
+        var tr = document.createElement('tr');
+        tr.className = 'd-gap';
+        var td = document.createElement('td');
+        td.colSpan = 4;
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = '⋯ 変更のない ' + lines.length + ' 行を表示';
+        b.addEventListener('click', function () {
+          var frag = document.createDocumentFragment();
+          lines.forEach(function (l) { frag.appendChild(makeRow(l)); });
+          tr.replaceWith(frag);
+        });
+        td.appendChild(b);
+        tr.appendChild(td);
+        return tr;
+      }
+
+      // the header and message for a diff with nothing to show; null when there are changes to render
+      function renderTrivial(container, r, commit, extra) {
+        container.innerHTML = '';
+        if (r.tooLarge) {
+          container.appendChild(header(commit, undefined, undefined, extra));
+          container.appendChild(emptyState('大きすぎるため差分を表示できません', Diff.MAX_LINES_LABEL));
+          return true;
+        }
+        if (!r.added && !r.removed) {
+          container.appendChild(header(commit, 0, 0, extra));
+          container.appendChild(emptyState('最新のコミットから変更はありません'));
+          return true;
+        }
+        return false;
+      }
+
+      // render the diff of oldText (HEAD) → newText (working file); returns the line diff
+      function render(container, oldText, newText, name, commit, extra) {
+        var r = Diff.lines(oldText, newText);
+        if (renderTrivial(container, r, commit, extra)) return r;
+        container.appendChild(header(commit, r.added, r.removed, extra));
+        var view = document.createElement('div');
+        view.className = 'code-view diff-view' + (state.wrap ? ' wrap' : '');
+        view.appendChild(table(r, CodeView.toHtmlLines(oldText, name), CodeView.toHtmlLines(newText, name), true));
+        if (r.noEol.old !== r.noEol.new) {
+          var note = document.createElement('div');
+          note.className = 'diff-note';
+          note.textContent = r.noEol.new ? '末尾の改行が削除されています' : '末尾に改行が追加されています';
+          view.appendChild(note);
+        }
+        if (r.approx) {
+          var ap = document.createElement('div');
+          ap.className = 'diff-note';
+          ap.textContent = '変更が多いため、変わった範囲をまとめて表示しています';
+          view.appendChild(ap);
+        }
+        container.appendChild(view);
+        return r;
+      }
+
+      // diff table for a line diff r; oldHtml / newHtml: the lines as (highlighted) HTML.
+      // collapse: fold unchanged stretches into expandable rows (off inside a Markdown code block)
+      function table(r, oldHtml, newHtml, collapse) {
+        // pair the i-th deleted line with the i-th inserted line of each change, to mark the changed words
+        var marks = new Map(), lines = r.lines;
+        for (var i = 0; i < lines.length;) {
+          if (lines[i].type === 'eq') { i++; continue; }
+          var dels = [], ins = [];
+          while (i < lines.length && lines[i].type === 'del') dels.push(lines[i++]);
+          while (i < lines.length && lines[i].type === 'ins') ins.push(lines[i++]);
+          for (var k = 0; k < Math.min(dels.length, ins.length); k++) {
+            var rg = inlineRanges(dels[k].text, ins[k].text);
+            if (rg) { marks.set(dels[k], rg.old); marks.set(ins[k], rg.new); }
+          }
+        }
+        var makeRow = function (l) {
+          var html = l.type === 'del' ? oldHtml[l.oldNo - 1] : newHtml[l.newNo - 1];
+          if (html === undefined) html = escapeHtml(l.text);
+          var m = marks.get(l);
+          return row(l, m ? markRanges(html, m) : html);
+        };
+        var tbody = document.createElement('tbody');
+        if (!collapse) lines.forEach(function (l) { tbody.appendChild(makeRow(l)); });
+        else Diff.segments(lines).forEach(function (seg) {
+          if (seg.type === 'gap') tbody.appendChild(gapRow(seg.lines, makeRow));
+          else seg.lines.forEach(function (l) { tbody.appendChild(makeRow(l)); });
+        });
+        var t = document.createElement('table');
+        t.className = 'diff';
+        t.appendChild(tbody);
+        return t;
+      }
+
+      // HEAD version not comparable (new file, no commits, error) → a message
+      function renderStatus(container, v) {
+        container.innerHTML = '';
+        if (v.commit) container.appendChild(header(v.commit));
+        var msg = {
+          untracked: ['まだコミットされていないファイルです', '最新のコミットにこのファイルはありません'],
+          unborn: ['まだコミットされていないファイルです', 'このリポジトリにはまだコミットがありません'],
+          submodule: ['サブモジュールのため比べられません', ''],
+          binary: ['最新のコミットの内容がバイナリのため比べられません', '']
+        }[v.status] || ['最新のコミットと比べられませんでした', v.message || ''];
+        container.appendChild(emptyState(msg[0], msg[1]));
+      }
+
+      return { render: render, renderStatus: renderStatus, markRanges: markRanges, header: header, table: table,
+               renderTrivial: renderTrivial };
+    })();
+
+    // ===== RichDiff: Markdown diff shown on the rendered document (like GitHub's rich diff) =====
+    // Both versions are split into blocks with marked's lexer and the block sequences are compared.
+    // Unchanged blocks render as usual; removed ones on red, added ones on green. A changed paragraph /
+    // heading / list item keeps one block with the changed words marked (<del> / <ins>); lists are compared
+    // by item, tables by row, code blocks by line. Mermaid diagrams and images that changed show old and new.
+    // Everything goes through the same sanitizer (DOMPurify) and image handling as the Markdown preview.
+    var RichDiff = (function () {
+      var SIMILAR = 0.35;   // share of unchanged characters needed to show a block as "changed" instead of replaced
+
+      // inline Markdown that must not be split by a <del> / <ins>: links, images, code spans, tags, bare URLs
+      var ATOM_RE = /!?\[[^\]\n]*\]\([^)\n]*\)|!?\[[^\]\n]*\]\[[^\]\n]*\]|`+[^`\n]*?`+|<[^>\n]+>|https?:\/\/[^\s<>()]+/g;
+      function tokens(text) {
+        var out = [], at = 0, m;
+        ATOM_RE.lastIndex = 0;
+        while ((m = ATOM_RE.exec(text))) {
+          if (m.index > at) out.push.apply(out, Diff.tokenize(text.slice(at, m.index)));
+          out.push(m[0]);
+          at = m.index + m[0].length;
+        }
+        if (at < text.length) out.push.apply(out, Diff.tokenize(text.slice(at)));
+        return out;
+      }
+
+      // Markdown text of a changed span with the differences wrapped in <del> / <ins>; null when too different
+      function mergeInline(oldText, newText) {
+        var ops = Diff.words(oldText, newText, tokens(oldText), tokens(newText));
+        var same = 0;
+        ops.forEach(function (o) { if (o.op === 'eq') same += o.text.length; });
+        if (same < SIMILAR * Math.max(oldText.length, newText.length)) return null;
+        return ops.map(function (o) {
+          if (o.op === 'eq') return o.text;
+          var tag = o.op === 'del' ? 'del' : 'ins';
+          return '<' + tag + ' class="rd-w">' + o.text + '</' + tag + '>';
+        }).join('');
+      }
+
+      // the new block's Markdown with its text part replaced by the merged text (keeps "## ", "- [x] ", …)
+      function withMergedText(newTok, oldTok) {
+        if (typeof newTok.text !== 'string' || typeof oldTok.text !== 'string') return null;
+        var at = newTok.raw.indexOf(newTok.text);
+        if (at < 0) return null;
+        var merged = mergeInline(oldTok.text, newTok.text);
+        if (merged === null) return null;
+        return newTok.raw.slice(0, at) + merged + newTok.raw.slice(at + newTok.text.length);
+      }
+
+      function key(tok) { return tok.raw.replace(/\s+$/, ''); }
+      function isMermaid(tok) { return tok.type === 'code' && /^mermaid\b/i.test((tok.lang || '').trim()); }
+
+      function el(tag, cls) { var e = document.createElement(tag); if (cls) e.className = cls; return e; }
+      function block(cls, html) {
+        var d = el('div', 'rd-block rd-' + cls);
+        d.appendChild(MdView.toFragment(html));
+        return d;
+      }
+      function tokHtml(tok) { return marked.parser([tok]); }
+
+      // ----- pairs of blocks of the same kind -----
+      function textChange(oldTok, newTok) {
+        var md = withMergedText(newTok, oldTok);
+        return md === null ? null : block('chg', marked.parse(md));
+      }
+
+      function listChange(oldTok, newTok) {
+        if (oldTok.ordered !== newTok.ordered) return null;
+        var r = Diff.diff(oldTok.items.map(key), newTok.items.map(key));
+        var list = el(newTok.ordered ? 'ol' : 'ul');
+        // one rendered <li> per item; the item's own number is kept for ordered lists
+        var li = function (item, cls, html) {
+          var f = MdView.toFragment(html || marked.parse(item.raw));
+          var src = f.querySelector('li');
+          var out = src || el('li');
+          if (!src) out.appendChild(f);
+          var ol = f.querySelector && f.querySelector('ol[start]');
+          if (newTok.ordered && ol) out.value = Number(ol.getAttribute('start'));
+          if (cls) out.classList.add('rd-' + cls);
+          return out;
+        };
+        var ops = r.ops;
+        for (var i = 0; i < ops.length;) {
+          if (ops[i].op === 'eq') { list.appendChild(li(newTok.items[ops[i].b])); i++; continue; }
+          var dels = [], ins = [];
+          while (i < ops.length && ops[i].op === 'del') dels.push(oldTok.items[ops[i++].a]);
+          while (i < ops.length && ops[i].op === 'ins') ins.push(newTok.items[ops[i++].b]);
+          var k = 0;
+          for (; k < Math.min(dels.length, ins.length); k++) {
+            var single = dels[k].text.indexOf('\n') < 0 && ins[k].text.indexOf('\n') < 0;
+            var md = single ? withMergedText(ins[k], dels[k]) : null;
+            if (md !== null) list.appendChild(li(ins[k], 'chg', marked.parse(md)));
+            else { list.appendChild(li(dels[k], 'del')); list.appendChild(li(ins[k], 'ins')); }
+          }
+          for (var d = k; d < dels.length; d++) list.appendChild(li(dels[d], 'del'));
+          for (var n = k; n < ins.length; n++) list.appendChild(li(ins[n], 'ins'));
+        }
+        var b = el('div', 'rd-block rd-chg');
+        b.appendChild(list);
+        return b;
+      }
+
+      function tableChange(oldTok, newTok) {
+        var cells = function (row) { return row.map(function (c) { return c.text; }).join('\u0001'); };
+        if (cells(oldTok.header) !== cells(newTok.header)) return null;
+        var r = Diff.diff(oldTok.rows.map(cells), newTok.rows.map(cells));
+        var oldRows = MdView.toFragment(tokHtml(oldTok)).querySelectorAll('tbody tr');
+        var tf = MdView.toFragment(tokHtml(newTok));
+        var t = tf.querySelector('table');
+        if (!t) return null;
+        var newRows = t.querySelectorAll('tbody tr');
+        var tbody = t.tBodies[0] || t.appendChild(el('tbody'));
+        tbody.innerHTML = '';
+        r.ops.forEach(function (o) {
+          var tr = (o.op === 'del' ? oldRows[o.a] : newRows[o.b]).cloneNode(true);
+          if (o.op !== 'eq') tr.classList.add('rd-' + o.op);
+          tbody.appendChild(tr);
+        });
+        var b = el('div', 'rd-block rd-chg');
+        b.appendChild(tf);
+        return b;
+      }
+
+      function codeChange(oldTok, newTok) {
+        var lang = (newTok.lang || '').trim().split(/\s+/)[0].toLowerCase();
+        if (lang !== (oldTok.lang || '').trim().split(/\s+/)[0].toLowerCase()) return null;
+        var r = Diff.lines(oldTok.text + '\n', newTok.text + '\n');
+        if (r.tooLarge) return null;
+        var b = el('div', 'rd-block rd-chg rd-code');
+        var view = el('div', 'code-view diff-view');
+        view.appendChild(DiffView.table(r, CodeView.toHtmlLines(oldTok.text, '', lang), CodeView.toHtmlLines(newTok.text, '', lang), false));
+        b.appendChild(view);
+        return b;
+      }
+
+      // a removed block and an added block of the same kind → one "changed" block, or null (shown as both)
+      function pair(oldTok, newTok) {
+        if (oldTok.type !== newTok.type || isMermaid(oldTok) || isMermaid(newTok)) return null;
+        switch (newTok.type) {
+          case 'paragraph': case 'heading': return textChange(oldTok, newTok);
+          case 'list': return listChange(oldTok, newTok);
+          case 'table': return tableChange(oldTok, newTok);
+          case 'code': return codeChange(oldTok, newTok);
+          default: return null;
+        }
+      }
+
+      // article with the whole document and its changes; counts of changed blocks
+      function build(oldText, newText) {
+        var lex = function (t) { return marked.lexer(t.replace(/\r\n?/g, '\n')).filter(function (k) { return k.type !== 'space'; }); };
+        var a = lex(oldText), b = lex(newText);
+        var r = Diff.diff(a.map(key), b.map(key));
+        var article = el('article', 'markdown-body rich-diff');
+        var ops = r.ops, changes = 0;
+        for (var i = 0; i < ops.length;) {
+          if (ops[i].op === 'eq') { article.appendChild(block('eq', tokHtml(b[ops[i].b]))); i++; continue; }
+          var dels = [], ins = [];
+          while (i < ops.length && ops[i].op === 'del') dels.push(a[ops[i++].a]);
+          while (i < ops.length && ops[i].op === 'ins') ins.push(b[ops[i++].b]);
+          // match each added block with the next removed block of the same kind, in order. A match is one
+          // "changed" block when it can be shown that way, otherwise the old block right before the new one.
+          // Removed blocks without a match come first (old before new, as GitHub reads).
+          var match = [], used = 0;
+          ins.forEach(function (nt) {
+            var j = used;
+            while (j < dels.length && dels[j].type !== nt.type) j++;
+            if (j < dels.length) { match.push(j); used = j + 1; } else match.push(-1);
+          });
+          var flushed = 0;
+          var flush = function (upto) {
+            for (; flushed < upto; flushed++) {
+              if (match.indexOf(flushed) === -1) { article.appendChild(block('del', tokHtml(dels[flushed]))); changes++; }
+            }
+          };
+          ins.forEach(function (nt, x) {
+            var j = match[x];
+            if (j < 0) {
+              // an added block with no counterpart: after the removed blocks that precede the next match
+              var next = dels.length;
+              for (var y = x + 1; y < ins.length; y++) if (match[y] >= 0) { next = match[y]; break; }
+              flush(next);
+              article.appendChild(block('ins', tokHtml(nt)));
+            } else {
+              flush(j);
+              flushed = Math.max(flushed, j + 1);
+              var changed = pair(dels[j], nt);
+              if (changed) article.appendChild(changed);
+              else { article.appendChild(block('del', tokHtml(dels[j]))); article.appendChild(block('ins', tokHtml(nt))); }
+            }
+            changes++;
+          });
+          flush(dels.length);
+        }
+        return { article: article, changes: changes };
+      }
+
+      // render into container; header shows the line counts like the source diff. Returns when images and
+      // diagrams are in place (the caller restores the scroll position after that)
+      async function render(container, oldText, newText, node, commit, stale, extra) {
+        var r = Diff.lines(oldText, newText);
+        if (DiffView.renderTrivial(container, r, commit, extra)) return r;
+        var built = build(oldText, newText);
+        container.appendChild(DiffView.header(commit, r.added, r.removed, extra));
+        container.appendChild(built.article);
+        await MdView.finish(built.article, node, stale);
+        return r;
+      }
+
+      return { render: render, build: build, mergeInline: mergeInline, tokens: tokens };
+    })();
+
     var Viewer = (function () {
       var LARGE = 5 * 1024 * 1024;
       var OFFICE_LARGE = 30 * 1024 * 1024;   // PPTX with images are often > 5 MB
 
-      async function show(node, force) {
+      // the mode on screen ({ path, mode: 'Preview' | 'Code' | 'Diff' }); a reload asks for the same mode again
+      var shown = { path: null, mode: null };
+      var diffStyle = 'rich';   // Markdown Diff: 'rich' | 'source' (this tab only)
+      function currentMode(path) { return shown.path === path ? shown.mode : null; }
+
+      // opts.mode: open in this mode when available (reload keeps the Code / Diff view)
+      async function show(node, force, opts) {
         var content = $('file-content'), meta = $('file-meta');
+        var wantMode = opts && opts.mode;
+        shown = { path: node.path, mode: null };
         var stale = function () { return state.selected !== node.path; };
         var kind = kindOf(node.name);
         var pending = state.pendingLines;   // line range requested via URL hash
@@ -1964,9 +2986,16 @@
           meta.textContent = st.lines + (st.lines === 1 ? ' line' : ' lines') + ' (' + st.loc + ' loc) · ' + size +
             (dec.encoding !== 'UTF-8' ? ' · ' + dec.encoding : '');
 
+          // HEAD version for the Diff tab, looked up while the file is shown; 'norepo' → no Diff tab
+          var gitP = GitReader.headVersion(node.path);
+          var baseModes = kind === 'markdown' || kind === 'svg' ? ['Preview', 'Code'] : ['Code'];
+          var modes = baseModes.slice();
+
           var renderMode = function (mode) {
             if (stale()) return;
-            Toolbar.setWrapVisible(mode === 'Code');
+            shown.mode = mode;
+            Toolbar.setWrapVisible(mode === 'Code' || mode === 'Diff');
+            if (mode === 'Diff') { renderDiff(); return; }
             var memMode = mode === 'Code' ? 'code' : 'preview';
             var pos = remembered(memMode);
             ScrollMemory.enter(node.path, memMode);   // also stores the other mode's position on a Preview ⇄ Code switch
@@ -1982,21 +3011,78 @@
             if (kind === 'markdown') { MdView.render(content, dec.text, node, stale, anchor, pos); anchor = null; }
             else { ImageView.render(content, file, node.name); if (pos) ScrollMemory.apply(pos); }   // svg preview
           };
-          if (kind === 'markdown' || kind === 'svg') {
-            // GitHub default: Preview; a line range in the hash opens Code
-            var initial = pending ? 'Code' : 'Preview';
-            ModeSwitch.show(['Preview', 'Code'], initial, renderMode);
-            renderMode(initial);
-          } else {
-            renderMode('Code');
+          var renderDiff = async function () {
+            // Markdown: rich diff (rendered) by default, source diff on request; each remembers its own position
+            var rich = kind === 'markdown' && diffStyle === 'rich' && window.marked && window.DOMPurify;
+            var memKey = rich ? 'diff-rich' : 'diff';
+            var pos = remembered(memKey);
+            ScrollMemory.enter(node.path, memKey);
+            content.innerHTML = '';
+            content.appendChild(emptyState('最新のコミットと比べています…'));
+            var v = await gitP;
+            if (stale() || shown.mode !== 'Diff') return;
+            state.viewStamp.head = v.oid || v.status;   // auto refresh redraws the Diff when HEAD's version changes
+            if (v.status === 'ok' && TextCodec.isBinary(v.data)) v = { status: 'binary', commit: v.commit };
+            var body = document.querySelector('.main-body');
+            if (v.status !== 'ok') { DiffView.renderStatus(content, v); body.scrollTop = 0; return; }
+            var oldText = TextCodec.decode(v.data).text;
+            var toggle = kind === 'markdown' ? styleToggle(rich ? 'rich' : 'source') : null;
+            if (rich) {
+              await RichDiff.render(content, oldText, dec.text, node, v.commit, function () {
+                return stale() || shown.mode !== 'Diff';
+              }, toggle);
+              if (stale() || shown.mode !== 'Diff') return;
+            } else {
+              DiffView.render(content, oldText, dec.text, node.name, v.commit, toggle);
+            }
+            body.scrollTop = pos ? pos.top : 0;
+          };
+          // リッチ / ソース switch in the Diff header (Markdown only); the choice lasts for this tab
+          var styleToggle = function (active) {
+            var g = document.createElement('span');
+            g.className = 'diff-style';
+            [['rich', 'リッチ'], ['source', 'ソース']].forEach(function (o) {
+              var b = document.createElement('button');
+              b.type = 'button';
+              b.textContent = o[1];
+              b.dataset.style = o[0];
+              if (o[0] === active) b.classList.add('active');
+              b.addEventListener('click', function () {
+                if (o[0] === active) return;
+                diffStyle = o[0];
+                renderDiff();
+              });
+              g.appendChild(b);
+            });
+            return g;
+          };
+
+          // GitHub default: Preview; a line range in the hash opens Code
+          var initial = baseModes.length > 1 && !pending ? 'Preview' : 'Code';
+          if (wantMode && wantMode !== 'Diff' && baseModes.indexOf(wantMode) !== -1 && !pending) initial = wantMode;
+          var showSwitch = function (active) {
+            if (modes.length > 1) ModeSwitch.show(modes, active, renderMode); else ModeSwitch.hide();
+          };
+          showSwitch(initial);
+          if (wantMode === 'Diff' && !pending) {
+            // reopen in Diff (reload): decide once the repository lookup is done
+            var v0 = await gitP;
+            if (stale()) return;
+            if (v0.status !== 'norepo') { modes.push('Diff'); showSwitch('Diff'); renderMode('Diff'); return; }
           }
+          renderMode(initial);
+          gitP.then(function (v) {
+            if (stale() || v.status === 'norepo' || modes.indexOf('Diff') !== -1) return;
+            modes.push('Diff');
+            showSwitch(shown.mode);
+          });
         } catch (err) {
           if (stale()) return;
           content.innerHTML = '';
           content.appendChild(emptyState('ファイルを読めませんでした', String(err && err.message || err)));
         }
       }
-      return { show: show };
+      return { show: show, currentMode: currentMode };
     })();
 
     function onSelectFile(node) {
@@ -2136,14 +3222,19 @@
         TreeView.render();
         $('tree').scrollTop = treeScroll;
         var unchanged = false;
+        var mode = sel ? Viewer.currentMode(sel.path) : null;
         if (sel && auto && state.viewStamp && state.viewStamp.path === sel.path) {
           var f = await FsReader.getFile(sel);
           unchanged = f.lastModified === state.viewStamp.mtime && f.size === state.viewStamp.size;
+          if (unchanged && mode === 'Diff') {   // a commit made since then changes the Diff even if the file did not
+            var hv = await GitReader.headVersion(sel.path);
+            unchanged = (hv.oid || hv.status) === state.viewStamp.head;
+          }
         }
         if (sel && !unchanged) {
           renderBreadcrumb(sel.path);
           state.pendingLines = hash && hash.path === sel.path && hash.from ? { from: hash.from, to: hash.to } : null;
-          await Viewer.show(sel);
+          await Viewer.show(sel, false, { mode: mode });
           body.scrollTop = scroll;
         } else if (sel) {
           // auto refresh, file unchanged: keep the rendered content (no flicker, scroll untouched)
@@ -2736,7 +3827,7 @@
       return { invalidate: invalidate, open: open };
     })();
 
-    window.FinderBrowser = { state: state, FsReader: FsReader, TreeView: TreeView, Viewer: Viewer, CodeView: CodeView, MdView: MdView };
+    window.FinderBrowser = { state: state, FsReader: FsReader, TreeView: TreeView, Viewer: Viewer, CodeView: CodeView, MdView: MdView, GitReader: GitReader, Diff: Diff, RichDiff: RichDiff };
 
     // ===== Load a dropped root directory =====
     function loadRoot(name, src, opts) {

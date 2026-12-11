@@ -2,10 +2,10 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:dbd4b67b-504b-40fa-9590-85b8765b16e1",
+  "serialNumber": "urn:uuid:bb95fdf0-d452-4212-8993-abbb7dbb53c5",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-11-28T00:16:07Z",
+    "timestamp": "2026-12-11T03:26:55Z",
     "tools": {
       "components": [
         {
@@ -296,27 +296,27 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/dompurify@3.4.17#purify.min.js",
+      "bom-ref": "pkg:npm/dompurify@3.5.0#purify.min.js",
       "type": "library",
       "name": "dompurify",
-      "version": "3.4.17",
+      "version": "3.5.0",
       "description": "Sanitizing HTML in Markdown — purify.min.js",
       "licenses": [
         {
           "expression": "(MPL-2.0 OR Apache-2.0)"
         }
       ],
-      "purl": "pkg:npm/dompurify@3.4.17#purify.min.js",
+      "purl": "pkg:npm/dompurify@3.5.0#purify.min.js",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "db04f45babe88f3ddc26e2e86bf0f1acf5504629e47d18c558c5880cae0d8214ea39b121a5e9b59c491e2b477d644fbf872bdf30db896657f13382ec4607a848"
+          "content": "67f6021ed756e2d37913eece1df9d644e6501524d96533728d30242290b4565fe647b0b46eb7da304c6780d1a805ac722f302e3ac058400b70947b22ae3f0623"
         }
       ],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.4.17/purify.min.js"
+          "url": "https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.5.0/purify.min.js"
         }
       ],
       "properties": [
@@ -326,7 +326,7 @@
         },
         {
           "name": "peekfolder:sri",
-          "value": "sha512-2wT0W6vojz3cJuLoa/DxrPVQRinkfRjFWMWIDK4NghTqObEhpem1nEkeK0d9ZE+/hyvfMNuJZlfxM4LsRgeoSA=="
+          "value": "sha512-Z/YCHtdW4tN5E+7OHfnWROZQFSTZZTNyjTAkIpC0Vl/mR7C0brfaMExngNGoBaxyLzAuOsBYQAtwlHsirj8GIw=="
         }
       ]
     },
@@ -553,7 +553,7 @@
         "pkg:npm/highlight.js@11.9.0#languages/powershell.min.js",
         "pkg:npm/github-markdown-css@5.8.1#github-markdown.min.css",
         "pkg:npm/marked@12.0.2#marked.min.js",
-        "pkg:npm/dompurify@3.4.17#purify.min.js",
+        "pkg:npm/dompurify@3.5.0#purify.min.js",
         "pkg:npm/mermaid@11.17.2#dist/mermaid.min.js",
         "pkg:npm/jszip@3.10.1#jszip.min.js",
         "pkg:npm/docx-preview@0.4.1#dist/docx-preview.min.js",

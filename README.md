@@ -27,6 +27,7 @@ Everything stays in your browser: files are read locally and are never uploaded 
 - **Encoding detection**: UTF-8, Shift_JIS, EUC-JP and UTF-16 with a BOM
 - **Markdown preview**: GFM (tables, task lists …) and Mermaid; relative images and links to other `.md` files work; `#` links scroll to headings and HTML anchors
 - **PDF and Office**: PDF in the browser's own viewer; `.docx`, `.pptx` and `.xlsx` previews
+- **Diff against the last commit**: in a Git repository, see what changed since the last commit: a GitHub-style diff for code and text, and a rich diff on the rendered page for Markdown. The `.git` folder is only read, never written, and Git does not need to be installed
 - **Go to file**: fuzzy file search with the `T` key
 - **Open in a new tab (clone)**: right-click, ⌘/Ctrl+click or middle-click copies the whole viewer into a new tab; a folder becomes the new tab's root
 - **Sorting**: by name, modification time, size or type
@@ -63,6 +64,14 @@ The interface text is in Japanese.
 - The scroll position of each file is remembered in the tab (Markdown Preview and Code separately, Excel per sheet; not PDF).
 - The bar with Preview / Code, statistics and buttons stays at the top while you scroll.
 
+**Diff** (when the dropped folder contains a `.git` folder): text files get a **Diff** tab that compares the file as it is now with its version in the last commit (HEAD), like `git diff HEAD`.
+
+- Code and text: a unified diff with old and new line numbers, removed lines in red, added lines in green and the changed words marked. Unchanged stretches are folded; click to show them.
+- Markdown: a **rich diff** on the rendered page. Changed paragraphs and headings mark the changed words; lists are compared item by item, tables row by row, code blocks line by line; changed Mermaid diagrams are drawn old and new. Switch to the source diff with **Rich / Source** (リッチ / ソース).
+- The header names the commit compared against and the number of added / removed lines. A file not in the last commit shows "まだコミットされていないファイルです" (not committed yet).
+- Files in a submodule are compared with the submodule's own last commit. Line-ending differences (CRLF / LF) are not counted.
+- Reload and auto refresh keep the Diff open and update it after you edit or commit.
+
 ### 4. Tree, menus and toolbar
 
 - **Go to file**: press `T` or click "Go to file", type part of a name (`uhelp` → `src/utils/helpers.js`), choose with ↑ ↓ and Enter.
@@ -89,7 +98,7 @@ The interface text is in Japanese.
 Safari and Firefox are not supported: the page shows a notice there. Much of it may still work, but it is not tested (for example, the folder dialog does not work in Safari, and reload / auto refresh are unavailable).
 
 - Reloading the page loses the opened folder (a browser restriction). Dropping the same folder again restores the position kept in the URL hash.
-- Git history (commits, blame, branches) is not shown.
+- Diff compares only with the last commit (HEAD); Git history (log, blame, branches) is not shown. The `.git` folder must be inside the dropped folder (drop the repository's top folder). Repositories using SHA-256 object names, objects missing from partial clones, and worktrees whose `.git` file holds an absolute path are not supported (the Diff tab says why). In the rich diff, images are taken from the current files.
 - Office previews are reconstructions in the browser; columns, text boxes, equations, charts, SmartArt or merged cells may look different or be missing. Old formats (`.doc`, `.ppt`, `.xls`) are not supported.
 - Libraries are loaded from CDNs, so an internet connection is needed (the first time, and for the libraries loaded on demand).
 
@@ -101,7 +110,7 @@ The libraries are loaded from CDNs at pinned versions, and every file is checked
 |---|---|---|---|
 | [highlight.js](https://highlightjs.org/) | 11.9.0 | BSD-3-Clause | Syntax highlighting |
 | [marked](https://marked.js.org/) | 12.0.2 | MIT | Markdown (GFM) |
-| [DOMPurify](https://github.com/cure53/DOMPurify) | 3.4.17 | MPL-2.0 or Apache-2.0 (used under Apache-2.0) | Sanitizing HTML in Markdown |
+| [DOMPurify](https://github.com/cure53/DOMPurify) | 3.5.0 | MPL-2.0 or Apache-2.0 (used under Apache-2.0) | Sanitizing HTML in Markdown |
 | [github-markdown-css](https://github.com/sindresorhus/github-markdown-css) | 5.8.1 | MIT | Markdown look |
 | [Mermaid](https://mermaid.js.org/) | 11.17.2 | MIT | Diagrams (loaded on demand) |
 | [JSZip](https://stuk.github.io/jszip/) | 3.10.1 | MIT or GPL-3.0-or-later (used under MIT) | Reading DOCX / PPTX (on demand) |
@@ -135,6 +144,7 @@ MIT License. See [`LICENSE`](LICENSE).
 - **文字コードの自動判定**: UTF-8、Shift_JIS、EUC-JP、BOM 付きの UTF-16
 - **Markdown プレビュー**: GFM（表、チェックボックス付きリストなど）と Mermaid に対応。相対パスの画像や別の `.md` へのリンクもたどれ、`#` 付きのリンクは見出しや HTML のアンカーまでスクロールします
 - **PDF と Office**: PDF はブラウザ内蔵のビューアで表示。`.docx`・`.pptx`・`.xlsx` はプレビューします
+- **最新のコミットとの差分（Diff）**: Git のリポジトリでは、最新のコミットから何が変わったかを表示します。コードとテキストは GitHub と同じ形の差分、Markdown は描画した文書の上で変更を示すリッチ差分です。`.git` フォルダは読むだけで書き込まず、Git のインストールも不要です
 - **Go to file**: `T` キーでファイル名のあいまい検索
 - **新しいタブで開く（クローン）**: 右クリック、⌘/Ctrl+クリック、中クリックで、ビューア一式を新しいタブに複製します。フォルダを開くと、そのフォルダが新しいタブのルートになります
 - **並べ替え**: 名前・更新日時・サイズ・種類
@@ -169,6 +179,14 @@ MIT License. See [`LICENSE`](LICENSE).
 - ファイルごとのスクロール位置は、このタブの中で覚えます（Markdown は Preview と Code を別々に、Excel はシートごと。PDF は対象外）。
 - Preview / Code の切替・行数・ボタンのある情報バーは、スクロールしても上端に固定されます。
 
+**Diff**（ドロップしたフォルダに `.git` フォルダがある場合）: テキストファイルに **Diff** タブが出ます。今のファイルと、最新のコミット（HEAD）の時点の内容を比べます（`git diff HEAD` と同じ比べ方です）。
+
+- コード・テキスト: 旧・新の行番号付きの unified 形式で、削除した行を赤、追加した行を緑で示し、変わった単語に印を付けます。変更のない部分は畳み、クリックで開きます。
+- Markdown: 描画した文書の上で変更を示す**リッチ差分**です。段落と見出しは変わった単語に印を付け、リストは項目ごと、表は行ごと、コードブロックは行ごとに比べます。Mermaid の図が変わったときは、旧と新の両方を描きます。「リッチ / ソース」でソースの差分に切り替えられます。
+- 見出しには、比べた相手のコミットと、追加・削除の行数を出します。最新のコミットにないファイルは「まだコミットされていないファイルです」と表示します。
+- サブモジュールの中のファイルは、そのサブモジュール自身の最新のコミットと比べます。改行の形の違い（CRLF と LF）は差分として数えません。
+- 再読み込み・自動更新でも Diff の表示を保ち、編集やコミットの後の内容に更新します。
+
 ### 4. ツリー・メニュー・ツールバー
 
 - **Go to file**: `T` キーか「Go to file」欄のクリックで、名前の一部を入力します（`uhelp` → `src/utils/helpers.js`）。↑↓ で選び Enter で開きます。
@@ -195,7 +213,7 @@ MIT License. See [`LICENSE`](LICENSE).
 Safari と Firefox は対象外で、開くと注意書きが表示されます。動く範囲では動きますが、確認していません（たとえば Safari ではフォルダ選択のダイアログが動かず、再読み込み・自動更新も使えません）。
 
 - ページを再読み込みすると、開いたフォルダの情報は失われます（ブラウザの仕様です）。同じフォルダをもう一度ドロップすると、URL のハッシュに残った位置を復元します。
-- Git の履歴（コミット、Blame、ブランチ）は表示しません。
+- Diff は最新のコミット（HEAD）との比較だけで、Git の履歴（ログ、Blame、ブランチ）は表示しません。`.git` フォルダがドロップしたフォルダの中にある必要があります（リポジトリの一番上のフォルダをドロップしてください）。SHA-256 形式のリポジトリ、部分クローンで中身のないオブジェクト、`.git` ファイルに絶対パスが書かれた worktree には対応していません（Diff タブに理由を表示します）。リッチ差分の画像は、今のフォルダのファイルで表示します。
 - Office のプレビューはブラウザ上で再現したものです。段組み・テキストボックス・数式・グラフ・SmartArt・結合セルなどは崩れたり表示されなかったりします。古い形式（`.doc`・`.ppt`・`.xls`）には対応していません。
 - ライブラリを CDN から読み込むため、インターネット接続が必要です（初回と、必要なときに読み込むライブラリ）。
 
@@ -207,7 +225,7 @@ Safari と Firefox は対象外で、開くと注意書きが表示されます�
 |---|---|---|---|
 | [highlight.js](https://highlightjs.org/) | 11.9.0 | BSD-3-Clause | シンタックスハイライト |
 | [marked](https://marked.js.org/) | 12.0.2 | MIT | Markdown（GFM） |
-| [DOMPurify](https://github.com/cure53/DOMPurify) | 3.4.17 | MPL-2.0 または Apache-2.0（Apache-2.0 で利用） | Markdown 内の HTML の無害化 |
+| [DOMPurify](https://github.com/cure53/DOMPurify) | 3.5.0 | MPL-2.0 または Apache-2.0（Apache-2.0 で利用） | Markdown 内の HTML の無害化 |
 | [github-markdown-css](https://github.com/sindresorhus/github-markdown-css) | 5.8.1 | MIT | Markdown の見た目 |
 | [Mermaid](https://mermaid.js.org/) | 11.17.2 | MIT | 図の描画（必要なときだけ読み込む） |
 | [JSZip](https://stuk.github.io/jszip/) | 3.10.1 | MIT または GPL-3.0-or-later（MIT で利用） | DOCX・PPTX の展開（同上） |
